@@ -1,0 +1,840 @@
+/* Theme drawn from the paintings: white paper, ultramarine, one red accent, colored-pencil
+   hatching, night sky and the sea. The textures are in assets/. */
+:root {
+  --paper: #FDFCF9;
+  --ink: #1B2233;
+  --ink-soft: #4A5368;
+  --blue: #2347A8;
+  --red: #B81C2C;
+  --gold: #F8CF72;
+  --on-dark: #FDFCF9;
+
+  --display: 'Alegreya', Georgia, serif;
+  --body: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  --hand: 'Caveat', cursive;
+
+  --bar: 72px;
+  --gutter: 3rem;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); }
+html.locked { overflow: hidden; }
+
+body {
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  background: var(--paper) url(assets/paper.webp) 0 0 / 300px;
+  overflow-x: hidden;
+}
+
+p, h1, h2, h3, ol, ul { margin: 0; }
+
+a:focus-visible,
+button:focus-visible,
+.track:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+button:focus:not(:focus-visible) { outline: 0; }
+
+/* ─────────── TOP BAR ─────────── */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--bar);
+  padding: 0 var(--gutter);
+  color: var(--ink);
+  background: var(--paper) url(assets/paper.webp) 0 0 / 300px;
+}
+
+.wordmark {
+  justify-self: start;
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+.topbar.at-top .wordmark { opacity: 0; visibility: hidden; }
+
+.topbar.at-top:not(.open) { background: none; color: var(--on-dark); }
+
+.wordmark, .wordmark:hover,
+.menu a, .menu a:hover { color: inherit; text-decoration: none; }
+
+.menu { display: contents; }
+
+.menu-links { display: flex; gap: 2.2rem; }
+
+.menu-links a {
+  padding: 0.5rem 0 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  background: url(assets/rule.webp) 0 100% / 0 12px no-repeat;
+  transition: background-size 0.3s;
+}
+
+/* a red pencil line is drawn under the link */
+.menu-links a:hover,
+.menu-links a:focus-visible { background-size: 100% 12px; }
+
+.menu-social {
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.menu-social a {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  transition: color 0.2s;
+}
+
+.menu-social a:hover { color: var(--red); }
+.at-top:not(.open) .menu-social a:hover { color: var(--gold); }
+
+.menu-btn { display: none; }
+
+/* ─────────── HERO ─────────── */
+/* A night sky with one large moon. The snow runs 90px past the fold. */
+.hero {
+  position: relative;
+  min-height: calc(100vh + 90px);
+  min-height: calc(100svh + 90px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--bar) var(--gutter) max(15.5vw, 195px);
+  text-align: center;
+  color: var(--on-dark);
+  overflow: hidden;
+}
+
+.hero-night,
+.hero-sky,
+.hero-snow { position: absolute; pointer-events: none; }
+
+/* The sky ends behind the solid part of the snow, so it can't show through the fade when it lags on scroll. */
+.hero-night {
+  inset: 0 0 max(10.8vw, 129px);
+  overflow: hidden;
+}
+
+.hero-sky {
+  inset: 0 -8px; /* spare paint for the sideways shift */
+  background: #101638 url(assets/hero-sky.webp) 50% 0 / cover no-repeat;
+}
+
+/* the snow melts into the paper of the page */
+.hero-snow {
+  left: calc(50% - max(104%, 1250px) / 2);
+  bottom: 0;
+  width: max(104%, 1250px);
+  aspect-ratio: 2400 / 460;
+  background: url(assets/snow.webp) 0 0 / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 48%, rgba(0, 0, 0, 0.72) 60%, rgba(0, 0, 0, 0.26) 78%, transparent 95%);
+  mask-image: linear-gradient(#000 48%, rgba(0, 0, 0, 0.72) 60%, rgba(0, 0, 0, 0.26) 78%, transparent 95%);
+}
+
+/* Footprints cross the snow one at a time. The first ones melt away as the walk nears its end, the rest follow, and it starts over. */
+.steps {
+  --pace: 0.32s;
+  position: absolute;
+  left: 62%;
+  top: 37%;
+  width: 36%;
+  height: 15%;
+}
+
+.steps i {
+  position: absolute;
+  aspect-ratio: 80 / 37;
+  background: url(assets/step.webp) 0 0 / 200% 100% no-repeat;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  animation: step 19s calc(var(--i) * var(--pace)) linear infinite;
+}
+
+.steps i:nth-child(even) { background-position-x: 100%; }
+
+@keyframes step {
+  0% { opacity: 0; }
+  1.4%, 39% { opacity: 1; }
+  47%, 100% { opacity: 0; }
+}
+
+.moon {
+  position: relative;
+  flex: none;
+  width: min(42vh, 400px, 74vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(assets/moon.webp) 0 0 / 100% 100% no-repeat;
+  box-shadow: 0 0 90px 24px rgba(150, 190, 250, 0.34);
+}
+
+/* the drawing is clipped along the edge of the moon */
+.face {
+  position: absolute;
+  inset: 1.4%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.face img {
+  position: absolute;
+  left: 0;
+  top: 7%;
+  width: 100%;
+  height: auto;
+}
+
+.hero h1 { position: relative; }
+
+.hero-name {
+  display: block;
+  width: min(560px, 84vw);
+  height: auto;
+  margin: 1.8rem 0 0.9rem;
+}
+
+/* the words share one grid cell and fade in turn */
+.rotating-wrapper {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  font-family: var(--hand);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--gold);
+}
+
+.rotating-word {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.rotating-word.active {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s 0.3s, transform 0.5s 0.3s;
+}
+
+.rotating-word.exit { opacity: 0; transform: translateY(-14px); }
+
+/* ─────────── SECTIONS ─────────── */
+.section {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 4.5rem var(--gutter);
+}
+
+.section-label {
+  width: fit-content;
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  padding-bottom: 1.3rem;
+  margin: 0 auto 1.6rem;
+  background: url(assets/rule.webp) 0 100% / 100% 20px no-repeat;
+}
+
+.section-note {
+  margin: -0.9rem 0 2rem;
+  padding: 0 1rem;
+  font-family: var(--hand);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.journey .section-note, .baking .section-note { margin-bottom: 0; }
+
+/* the flower the groundhog wears */
+.section-label::before {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 0.3rem;
+  background: url(assets/flower.webp) 0 0 / 100% 100% no-repeat;
+}
+
+/* ── About ── */
+.about-text { display: flow-root; font-size: 1.25rem; line-height: 1.65; }
+.about-text p + p { margin-top: 1.4rem; }
+.about-text .accent { color: var(--blue); font-weight: 700; }
+
+.about-hello {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin-bottom: 1.6rem;
+}
+
+.about-hello p {
+  font-family: var(--hand);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--red);
+}
+
+.doodles { flex: none; display: flex; gap: 0.4rem; max-width: 100%; }
+
+.doodles span {
+  width: 108px;
+  aspect-ratio: 1;
+  background: url(assets/doodles.webp) 0 0 / 300% 100% no-repeat;
+}
+
+.doodles span:nth-child(2) { background-position-x: 50%; }
+.doodles span:nth-child(3) { background-position-x: 100%; }
+
+/* a click spins the flower, and the text follows the outline of the meadow */
+.groundhog {
+  position: relative;
+  float: right;
+  width: 370px;
+  margin: -9rem -2rem 0 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  shape-outside: border-box polygon(
+    46% 0%, 28% 7%, 22% 13%, 16% 20%, 4% 27%, 3% 33%, 3% 60%, 10% 67%, 13% 73%,
+    18% 80%, 21% 87%, 33% 93%, 43% 100%, 100% 100%, 100% 0%);
+  shape-margin: 1.4rem;
+}
+
+.groundhog img { display: block; width: 100%; height: auto; }
+
+/* 124px flower centered at 405, 698 on the 760 x 1075 painting */
+.groundhog .flower {
+  position: absolute;
+  left: 45.132%;
+  top: 59.163%;
+  width: 16.316%;
+}
+
+/* ── Journey ── */
+.job-company { font-weight: 700; }
+
+.job-role {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* above the painting, which is a layer while it fades in */
+.journey .section, .baking .section { z-index: 1; }
+.journey .section:first-child, .baking .section:first-child { padding-bottom: 0; }
+.journey .section:last-child, .baking .section:last-child { padding-top: 1rem; }
+
+/* A painting runs the full width of the page. Its top starts behind the heading, and both ends fade into the paper. */
+.journey, .baking { overflow: hidden; }
+
+.wide-art {
+  --art: max(100vw, 760px);
+  display: grid;
+  width: var(--art);
+  margin: calc(var(--art) * -0.075) 0 0 calc(50% - var(--art) / 2);
+}
+
+.wide-art > * { grid-area: 1 / 1; align-self: start; width: 100%; height: auto; }
+
+/* Three bands of the painted sea slide back and forth like stage waves, behind a cutout of the girl and the wall. */
+.waves {
+  position: relative;
+  margin-top: 46%;
+  aspect-ratio: 2000 / 235;
+  overflow: hidden;
+}
+
+.waves i {
+  --slide: 1%;
+  --time: 6.4s;
+  position: absolute;
+  top: 12.77%;
+  left: -5%;
+  width: 110%;
+  height: 46.8%;
+  background: url(assets/waves.webp) 0 0 / 100% 300%;
+  animation: slide var(--time) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate, bob var(--time) calc(var(--time) / -2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+
+.waves i:nth-child(2) { --slide: -1.4%; --time: 5.4s; top: 29.79%; background-position-y: 50%; }
+.waves i:nth-child(3) { --slide: 1.8%; --time: 4.6s; top: 49.36%; background-position-y: 100%; }
+
+.sea-front { position: relative; margin-top: 45%; }
+
+@keyframes slide {
+  from { transform: translateX(calc(var(--slide) * -1)); }
+  to { transform: translateX(var(--slide)); }
+}
+
+@keyframes bob {
+  from { translate: 0 -2%; }
+  to { translate: 0 2%; }
+}
+
+#steam { width: 22%; margin: 15% 0 0 75%; aspect-ratio: 440 / 504; pointer-events: none; }
+
+/* A pencil line runs down the left of the list, with a dab of paint on it at each job. */
+.jobs {
+  --dab: 40px;
+  position: relative;
+  padding-left: 4.4rem;
+  list-style: none;
+}
+
+.jobs::before {
+  content: '';
+  position: absolute;
+  top: 2.4rem;
+  bottom: 0;
+  left: calc(var(--dab) / 2 - 15px);
+  width: 30px;
+  background: url(assets/timeline.webp) 0 0 / 100% 100% no-repeat;
+}
+
+.job {
+  position: relative;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 2rem;
+  padding: 1.5rem 0;
+}
+
+.job-when { line-height: 1.4; color: var(--ink-soft); }
+.job-date { font-weight: 700; }
+.job-when .job-date { color: var(--ink); }
+
+.job::before {
+  content: '';
+  position: absolute;
+  top: calc(2.4rem - var(--dab) / 2);
+  left: -4.4rem;
+  width: var(--dab);
+  height: var(--dab);
+  background: url(assets/dabs.webp) 0 0 / 500% 100% no-repeat;
+}
+
+/* one color per company */
+.mattel::before { background-position-x: 25%; }
+.systems::before { background-position-x: 50%; }
+.heidrick::before { background-position-x: 75%; }
+.egon::before { background-position-x: 0; }
+
+/* ── Education ── */
+.edu-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.4rem;
+  margin: 0 -10px;
+}
+
+.edu-item {
+  padding: 2.4rem 2.6rem;
+  background: url(assets/card-blue.webp) 0 0 / 100% 100% no-repeat;
+}
+
+.edu-item + .edu-item { background-image: url(assets/card-gold.webp); }
+
+.edu-year {
+  font-family: var(--hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.edu-school {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0.2rem 0 0.7rem;
+}
+
+.edu-degree { font-weight: 500; line-height: 1.45; }
+
+/* ─────────── ARTWORK ─────────── */
+.gallery {
+  --tint: #9ad2da;
+  position: relative;
+  padding: 3rem 0 5rem;
+}
+
+/* the paper takes on the main color of the painting in the middle */
+.gallery::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tint);
+  opacity: 0.2;
+  transition: background-color 0.9s;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+
+.track {
+  --h: clamp(260px, 52vh, 560px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  padding: 0.6rem 0 2.4rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar { display: none; }
+
+.wavy { position: absolute; }
+
+/* The paper mount and the picture are cut along different wavy lines, and the shadow follows the mount. */
+.mount {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(10px, 1.3vw, 18px);
+  filter: drop-shadow(0 1px 1px rgba(27, 34, 51, 0.24)) drop-shadow(0 10px 12px rgba(27, 34, 51, 0.2));
+}
+
+.mount::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #fff;
+}
+
+.mount img { display: block; width: 100%; height: auto; }
+
+.mount::before, .mount:nth-child(4n + 2) img { clip-path: url(#wavy-1); }
+.mount:nth-child(4n + 2)::before, .mount:nth-child(4n + 3) img { clip-path: url(#wavy-2); }
+.mount:nth-child(4n + 3)::before, .mount:nth-child(4n) img { clip-path: url(#wavy-3); }
+.mount:nth-child(4n)::before, .mount:nth-child(4n + 1) img { clip-path: url(#wavy-4); }
+
+.slide {
+  flex: none;
+  width: min(var(--h) * var(--r), 84vw);
+  scroll-snap-align: center;
+  cursor: pointer;
+  opacity: 0.55;
+  transform: scale(0.93);
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+.slide.current { opacity: 1; transform: none; cursor: zoom-in; }
+
+.zoom {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.zoom[open] { display: grid; place-items: center; animation: expand 0.3s ease-out; }
+.zoom::backdrop { background: rgba(18, 26, 60, 0.86); }
+
+.zoom .mount {
+  --tall: calc(100vh - 5rem);
+  width: min(94vw, var(--tall) * var(--r));
+  margin: 0;
+  cursor: default;
+}
+
+.zoom .round {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border-color: var(--on-dark);
+  background: rgba(18, 26, 60, 0.7);
+  color: var(--on-dark);
+}
+
+@keyframes expand { from { opacity: 0; transform: scale(0.94); } }
+
+.gallery-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.round {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  transition: background 0.2s, color 0.2s;
+}
+
+.round:hover { background: var(--ink); color: var(--on-dark); }
+
+.count {
+  min-width: 4.6rem;
+  text-align: center;
+  font-family: var(--hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 660px;
+  margin: 1.2rem auto 0;
+  padding: 0 1rem;
+}
+
+/* dabs in the main color of each painting, cut out with a dab from dabs.webp */
+.dot {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: none;
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--c);
+  -webkit-mask: url(assets/dabs.webp) 100% 0 / 500% 100% no-repeat;
+  mask: url(assets/dabs.webp) 100% 0 / 500% 100% no-repeat;
+  transform: scale(0.75);
+  transition: transform 0.3s;
+}
+
+.dot:hover::before { transform: scale(1); }
+.dot[aria-current]::before { transform: scale(1.2); }
+
+.dot[aria-current]::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+/* ─────────── BAKING ─────────── */
+
+.bakes {
+  --cols: 5;
+  --gap: clamp(0.9rem, 2.4vw, 1.9rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  list-style: none;
+}
+
+.bakes li { width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px); padding: clamp(7px, 0.9vw, 12px); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bakes li { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2), filter 0.35s; }
+
+  .bakes li:hover {
+    transform: translateY(-10px) rotate(-1.2deg);
+    filter: drop-shadow(0 2px 2px rgba(27, 34, 51, 0.18)) drop-shadow(0 22px 20px rgba(27, 34, 51, 0.26));
+  }
+
+  .bakes li:nth-child(even):hover { transform: translateY(-10px) rotate(1.2deg); }
+
+  /* keeps the pointer on the card after it lifts */
+  .bakes li:hover::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px;
+  }
+}
+
+.bakes p {
+  padding: 0.55rem 0.2rem 0.35rem;
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+
+/* ─────────── FOOTER ─────────── */
+/* The torii painting has a wavy watercolor edge at the top and runs solid to the bottom of the page. */
+.footer {
+  --art: max(100vw, 860px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  height: calc(var(--art) * 0.605);
+  margin-top: calc(var(--art) * -0.045);
+  padding: 0 var(--gutter) 1.1rem;
+  color: var(--on-dark);
+  background:
+    linear-gradient(rgba(15, 42, 128, 0), rgba(15, 42, 128, 0.62) 55%, rgba(13, 34, 108, 0.86)) 0 100% / 100% 190px no-repeat,
+    url(assets/torii-sea.webp) 86% 100% / var(--art) auto no-repeat;
+}
+
+.footer-note { font-family: var(--hand); font-size: 1.7rem; line-height: 1.1; }
+
+/* ─────────── FADE IN ON SCROLL ─────────── */
+.unseen { opacity: 0; }
+.arrive { --rise: 30px; animation: arrive 0.9s var(--delay, 0s) cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+
+/* full-width paintings fade in place, since a shift would show at their edges */
+.wide-art.arrive, .footer.arrive { --rise: 0px; animation-duration: 1.4s; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(var(--rise)); } }
+
+@media print { .unseen { opacity: 1; } }
+
+/* ─────────── RESPONSIVE ─────────── */
+@media (max-width: 1100px) {
+  .bakes { --cols: 4; }
+  .groundhog { width: 300px; margin: -4rem 0 0 0.5rem; }
+  .about-hello { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .doodles { margin-left: -0.5rem; }
+}
+
+@media (max-width: 860px) {
+  :root { --gutter: 1.5rem; --bar: 64px; }
+
+  .topbar { grid-template-columns: 1fr auto; }
+
+  .menu-btn {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 48px;
+    height: 48px;
+    margin-right: -12px;
+    border: 0;
+    color: inherit;
+    background: none;
+  }
+
+  .menu-btn span {
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+
+  .open .menu-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .open .menu-btn span:nth-child(2) { opacity: 0; }
+  .open .menu-btn span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    overflow-y: auto;
+    background: var(--paper) url(assets/paper.webp) 0 0 / 300px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .open .menu { opacity: 1; visibility: visible; }
+
+  .menu-links { flex-direction: column; align-items: center; gap: 0.6rem; }
+  .menu-links a { font-family: var(--display); font-size: 1.9rem; font-weight: 700; }
+  .menu-social a { font-size: 1.5rem; width: 52px; height: 52px; }
+
+  .section { padding-block: 3.2rem; }
+  .section-label { font-size: 2.2rem; }
+  .section-note { font-size: 1.6rem; }
+
+  .jobs { --dab: 34px; padding-left: 3.2rem; }
+  .job { grid-template-columns: 1fr; gap: 0.8rem; }
+  .job::before { left: -3.2rem; }
+  .edu-row { grid-template-columns: 1fr; }
+  .bakes { --cols: 3; }
+}
+
+@media (max-width: 767px) {
+  .rotating-wrapper { font-size: 2.2rem; }
+  .bakes { --cols: 2; }
+  .bakes p { font-size: 1.3rem; }
+
+  /* twenty prints across the screen, where thirty would start past its edge */
+  .steps { --pace: 0.48s; left: calc(50% - 42vw); top: 43%; width: 128vw; }
+  .steps i:nth-child(n + 21) { display: none; }
+
+  .about-text { display: flex; flex-direction: column; font-size: 1.2rem; }
+  .groundhog { order: 1; align-self: center; width: 280px; margin: 1.2rem 0 0; }
+
+  .track { --h: clamp(240px, 38vh, 330px); }
+  .edu-item { padding: 2.1rem 1.9rem; }
+
+  .footer {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0;
+    padding-bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .steps i { animation: none; opacity: 1; }
+  .zoom[open], .waves i { animation: none; }
+  .rotating-word, .slide, .gallery::before, .menu, .menu-links a, .menu-btn span, .dot::before { transition: none; }
+}
